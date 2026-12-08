@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYMAN ADMIN — لوحة التحكم الخاصة</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrapper { min-height: 100vh; padding: 2.5rem 0; }
+    .login-box { max-width: 440px; margin: 4rem auto; }
+    .admin-topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle);
+    }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.75rem; }
+    .tab-btn {
+      padding: 0.6rem 1.1rem; border-radius: 10px; border: 1px solid var(--border-subtle);
+      background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-family: inherit; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent-soft); border-color: var(--accent-primary); color: var(--accent-primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      padding: 1rem; border-radius: 12px; background: rgba(7, 11, 14, 0.7);
+      border: 1px solid var(--border-subtle); margin-bottom: 0.75rem;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .status-toast {
+      padding: 0.85rem 1.1rem; border-radius: 10px; margin-bottom: 1rem;
+      background: var(--accent-soft); border: 1px solid var(--accent-primary); color: var(--accent-primary);
+      display: none;
+    }
+    @media (max-width: 768px) { .admin-grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+  <div class="container admin-wrapper">
+    <div id="loginSection" class="glass-card login-box">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h1 style="font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.12em; color: var(--accent-primary);">AYMAN ADMIN</h1>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">تسجيل الدخول الآمن لإدارة محتوى الموقع</p>
+      </div>
+      <div id="configWarning" class="status-toast" style="display: block; border-color: #f59e0b; color: #fbbf24; background: rgba(245, 158, 11, 0.1);">
+        أضف بيانات Supabase في ملف <code>supabase-config.js</code> ونفّذ <code>supabase-schema.sql</code> لتفعيل المصادقة السحابية.
+      </div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminEmail">البريد الإلكتروني للمشرف</label>
+          <input type="email" id="adminEmail" required placeholder="Amnr1425@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">كلمة المرور</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary full-width">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>دخول لوحة التحكم</span>
+        </button>
+      </form>
+      <p id="loginError" style="color: #f87171; margin-top: 0.85rem; font-size: 0.9rem; text-align: center;"></p>
+      <div style="text-align: center; margin-top: 1.25rem;">
+        <a href="index.html" style="color: var(--text-secondary); font-size: 0.88rem;">← العودة إلى الموقع الرئيسي</a>
+      </div>
+    </div>
+
+    <div id="dashboardSection" style="display: none;">
+      <div class="admin-topbar">
+        <div>
+          <h1 style="font-family: 'Space Grotesk', sans-serif; color: var(--accent-primary);">AYMAN ADMIN</h1>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">إدارة الهوية الرقمية، المشاريع، الشهادات، المقالات وبيانات التواصل</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <a href="index.html" class="btn btn-secondary"><i class="fa-solid fa-globe"></i> معاينة الموقع</a>
+          <button id="logoutBtn" type="button" class="btn btn-ghost"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج</button>
+        </div>
+      </div>
+
+      <div id="adminToast" class="status-toast"></div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="tabProfile">الملف الشخصي والتواصل</button>
+        <button class="tab-btn" data-tab="tabProjects">المشاريع</button>
+        <button class="tab-btn" data-tab="tabCerts">الشهادات</button>
+        <button class="tab-btn" data-tab="tabArticles">المقالات</button>
+        <button class="tab-btn" data-tab="tabExp">الخبرات</button>
+        <button class="tab-btn" data-tab="tabSkills">المهارات</button>
+      </div>
+
+      <div id="tabProfile" class="tab-panel active glass-card">
+        <h3 class="card-accent-title">تحديث النبذة الشخصية، الصورة، السيرة الذاتية وروابط التواصل</h3>
+        <form id="profileForm">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>النبذة التعريفية (عربي)</label><textarea id="profBioAr" rows="3"></textarea></div>
+            <div class="form-group"><label>Bio (English)</label><textarea id="profBioEn" rows="3"></textarea></div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group"><label>رابط LinkedIn</label><input type="url" id="profLinkedin" value="https://www.linkedin.com/in/amnyaz" /></div>
+            <div class="form-group"><label>رابط GitHub</label><input type="url" id="profGithub" placeholder="https://github.com/..." /></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="profEmail" value="Amnr1425@gmail.com" /></div>
+            <div class="form-group"><label>رقم الجوال</label><input type="text" id="profPhone" value="+966-50-456-6703" /></div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group"><label>تحديث الصورة الشخصية (رفع صورة أصلية)</label><input type="file" id="profPhotoFile" accept="image/*" /></div>
+            <div class="form-group"><label>تحديث ملف السيرة الذاتية (PDF)</label><input type="file" id="profCvFile" accept="application/pdf" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ التغييرات</button>
+        </form>
+      </div>
+
+      <div id="tabProjects" class="tab-panel glass-card">
+        <h3 class="card-accent-title">إضافة مشروع جديد</h3>
+        <form id="projectForm" style="margin-bottom: 2rem;">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>اسم المشروع (عربي)</label><input type="text" id="projTitleAr" required /></div>
+            <div class="form-group"><label>Project Title (English)</label><input type="text" id="projTitleEn" required /></div>
+            <div class="form-group"><label>وصف المشروع (عربي)</label><textarea id="projDescAr" rows="2" required></textarea></div>
+            <div class="form-group"><label>Project Description (English)</label><textarea id="projDescEn" rows="2" required></textarea></div>
+            <div class="form-group"><label>التقنيات المستخدمة (مفصولة بفاصلة)</label><input type="text" id="projTech" required /></div>
+            <div class="form-group"><label>صورة المشروع (اختياري)</label><input type="file" id="projImageFile" accept="image/*" /></div>
+            <div class="form-group"><label>رابط المعاينة المباشرة (اختياري)</label><input type="url" id="projLiveUrl" /></div>
+            <div class="form-group"><label>رابط GitHub (اختياري)</label><input type="url" id="projRepoUrl" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة المشروع</button>
+        </form>
+        <div id="adminProjectsList"></div>
+      </div>
+
+      <div id="tabCerts" class="tab-panel glass-card">
+        <h3 class="card-accent-title">إضافة شهادة جديدة</h3>
+        <form id="certForm" style="margin-bottom: 2rem;">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>اسم الشهادة (عربي)</label><input type="text" id="certTitleAr" required /></div>
+            <div class="form-group"><label>Certificate Title (English)</label><input type="text" id="certTitleEn" required /></div>
+            <div class="form-group"><label>الجهة المانحة (عربي)</label><input type="text" id="certIssuerAr" required /></div>
+            <div class="form-group"><label>Issuing Organization (English)</label><input type="text" id="certIssuerEn" required /></div>
+            <div class="form-group"><label>تاريخ الحصول عليها</label><input type="text" id="certDate" required /></div>
+            <div class="form-group"><label>رابط التحقق (اختياري)</label><input type="url" id="certVerifyUrl" /></div>
+            <div class="form-group"><label>صورة الشهادة</label><input type="file" id="certImageFile" accept="image/*" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة الشهادة</button>
+        </form>
+        <div id="adminCertsList"></div>
+      </div>
+
+      <div id="tabArticles" class="tab-panel glass-card">
+        <h3 class="card-accent-title">نشر مقال أو منشور تقني جديد</h3>
+        <form id="articleForm" style="margin-bottom: 2rem;">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>عنوان المقال (عربي)</label><input type="text" id="artTitleAr" required /></div>
+            <div class="form-group"><label>Article Title (English)</label><input type="text" id="artTitleEn" required /></div>
+            <div class="form-group"><label>مقتطف قصير (عربي)</label><textarea id="artExcerptAr" rows="2" required></textarea></div>
+            <div class="form-group"><label>Short Excerpt (English)</label><textarea id="artExcerptEn" rows="2" required></textarea></div>
+            <div class="form-group"><label>نص المقال الكامل (عربي)</label><textarea id="artContentAr" rows="5" required></textarea></div>
+            <div class="form-group"><label>Full Article Content (English)</label><textarea id="artContentEn" rows="5" required></textarea></div>
+            <div class="form-group"><label>صورة مرفقة (اختياري)</label><input type="file" id="artImageFile" accept="image/*" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> نشر المقال</button>
+        </form>
+        <div id="adminArticlesList"></div>
+      </div>
+
+      <div id="tabExp" class="tab-panel glass-card">
+        <h3 class="card-accent-title">إضافة خبرة عملية أو تدريب</h3>
+        <form id="expForm" style="margin-bottom: 2rem;">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>المسمى الوظيفي (عربي)</label><input type="text" id="expRoleAr" required /></div>
+            <div class="form-group"><label>Job Title (English)</label><input type="text" id="expRoleEn" required /></div>
+            <div class="form-group"><label>الجهة / الشركة (عربي)</label><input type="text" id="expOrgAr" required /></div>
+            <div class="form-group"><label>Organization (English)</label><input type="text" id="expOrgEn" required /></div>
+            <div class="form-group"><label>الفترة الزمنية (عربي)</label><input type="text" id="expPeriodAr" required /></div>
+            <div class="form-group"><label>Period (English)</label><input type="text" id="expPeriodEn" required /></div>
+            <div class="form-group"><label>المهام والإنجازات بالعربي (سطر لكل مهمة)</label><textarea id="expTasksAr" rows="3" required></textarea></div>
+            <div class="form-group"><label>Tasks in English (one per line)</label><textarea id="expTasksEn" rows="3" required></textarea></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة الخبرة</button>
+        </form>
+        <div id="adminExpList"></div>
+      </div>
+
+      <div id="tabSkills" class="tab-panel glass-card">
+        <h3 class="card-accent-title">إضافة تصنيف مهارات جديد</h3>
+        <form id="skillForm" style="margin-bottom: 2rem;">
+          <div class="admin-grid-2">
+            <div class="form-group"><label>اسم التصنيف (عربي)</label><input type="text" id="skillCatAr" required /></div>
+            <div class="form-group"><label>Category Name (English)</label><input type="text" id="skillCatEn" required /></div>
+            <div class="form-group"><label>المهارات (مفصولة بفاصلة)</label><input type="text" id="skillItems" required /></div>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة التصنيف</button>
+        </form>
+        <div id="adminSkillsList"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
