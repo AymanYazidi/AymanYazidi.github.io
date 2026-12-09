@@ -32,6 +32,10 @@ async function loadAdminLists() {
   if (prof) {
     document.getElementById("profBioAr").value = prof.bio_ar || "";
     document.getElementById("profBioEn").value = prof.bio_en || "";
+    document.getElementById("aboutLabelAr").value = prof.about_label_ar || "نبذة عني";
+    document.getElementById("aboutLabelEn").value = prof.about_label_en || "About Me";
+    document.getElementById("aboutTitleAr").value = prof.about_title_ar || "شغف بالتقنية.. وحلول تصنع الأثر";
+    document.getElementById("aboutTitleEn").value = prof.about_title_en || "Driven by Technology & Practical Solutions";
     document.getElementById("profLinkedin").value = prof.linkedin_url || "";
     document.getElementById("profGithub").value = prof.github_url || "";
     document.getElementById("profEmail").value = prof.email || "";
@@ -80,6 +84,10 @@ document.addEventListener("DOMContentLoaded", () => {
         id: 1,
         bio_ar: document.getElementById("profBioAr").value.trim(),
         bio_en: document.getElementById("profBioEn").value.trim(),
+        about_label_ar: document.getElementById("aboutLabelAr").value.trim(),
+        about_label_en: document.getElementById("aboutLabelEn").value.trim(),
+        about_title_ar: document.getElementById("aboutTitleAr").value.trim(),
+        about_title_en: document.getElementById("aboutTitleEn").value.trim(),
         linkedin_url: document.getElementById("profLinkedin").value.trim(),
         github_url: document.getElementById("profGithub").value.trim(),
         email: document.getElementById("profEmail").value.trim(),

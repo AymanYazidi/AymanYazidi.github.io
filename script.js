@@ -230,7 +230,15 @@ function applyLanguage(lang) {
   htmlEl.dir = lang === "ar" ? "rtl" : "ltr";
   const langLabel = document.getElementById("langLabel");
   if (langLabel) langLabel.textContent = lang === "ar" ? "عربي / EN" : "EN / عربي";
-  const dict = UI_STRINGS[lang];
+  const dict = { ...UI_STRINGS[lang] };
+  const profile = portfolioState.profile || {};
+  if (lang === "ar") {
+    dict.tag_about = profile.about_label_ar || dict.tag_about;
+    dict.title_about = profile.about_title_ar || dict.title_about;
+  } else {
+    dict.tag_about = profile.about_label_en || dict.tag_about;
+    dict.title_about = profile.about_title_en || dict.title_about;
+  }
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (dict[key]) el.textContent = dict[key];
